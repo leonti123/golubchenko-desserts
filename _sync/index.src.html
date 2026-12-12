@@ -301,8 +301,9 @@ a.label{display:block;text-decoration:none}
 .video .btn-line:hover{background:#EEF0E6;color:var(--night)}
 
 /* season */
-.season-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;align-items:stretch}
+.season-grid{--c:3;--g:32px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g);align-items:stretch}
 .ny{display:flex;flex-direction:column}
+.season-grid>.ny{min-width:0;flex:0 0 calc((100% - var(--g)*(var(--c) - 1))/var(--c) - .1px)}
 .ny .pic{display:block;width:100%;cursor:zoom-in;position:relative}
 .ny .pic img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
 .ny .count{position:absolute;right:16px;bottom:16px;background:rgba(30,38,25,.75);color:#fff;font:600 11.5px/1 var(--sans);padding:6px 8px;border-radius:999px}
@@ -314,24 +315,10 @@ a.label{display:block;text-decoration:none}
 .ny .label .pr small{font-weight:500;color:var(--ink3);font-size:13px}
 .ny .mini{white-space:nowrap}
 .hero-ny{display:inline-block;margin-top:22px;font-weight:600;color:var(--sage-dd);text-underline-offset:4px}
-@media (max-width:1000px){.season-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){.season-grid{--c:2}}
 .ny-row{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
 .ny .fr-white img{width:100%;aspect-ratio:4/5;object-fit:cover}
-@media (max-width:640px){.season-grid{grid-template-columns:1fr;gap:28px}}
-.poster{background:var(--sage-d);color:#F4F6EC;padding:38px 34px;position:relative;display:flex;flex-direction:column;box-shadow:var(--shadow)}
-.poster::after{content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.35);pointer-events:none}
-.poster .now{font:700 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#D9E5BE}
-.poster h3{font-size:clamp(38px,4vw,54px);line-height:1;margin:18px 0 18px}
-.poster h3 em{font-style:italic}
-.poster p{color:#E3EAD2;font-size:16.5px}
-.poster .btn{margin-top:auto;align-self:flex-start;background:#F4F6EC;color:var(--sage-dd);position:relative;z-index:1}
-.stollen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px;position:relative;z-index:1}
-.stollen button{background:#F4F6EC;color:var(--sage-dd);padding:16px 14px;text-align:left;display:grid;gap:4px;transition:transform .2s}
-.stollen button:hover{transform:translateY(-2px)}
-.stollen b{font:500 20px/1.1 var(--serif)}
-.stollen span{font:700 17px/1 var(--sans)}
-.stollen i{font:600 12.5px/1 var(--sans);font-style:normal;color:var(--sage-d);margin-top:6px}
-.poster .also{margin-top:16px;font-size:14.5px;color:#E3EAD2;position:relative;z-index:1}
+@media (max-width:640px){.season-grid{--c:1;--g:28px}}
 .ny{position:relative}
 .ny .label{margin-top:16px}
 .ny .yr{display:inline-block;font:700 10.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rose);border:1px solid #DDB4B0;padding:5px 7px;margin-bottom:8px}
@@ -583,7 +570,6 @@ footer{background:var(--night);color:#C7CCBC;padding:64px 0 110px;font-size:15px
   .ny-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0 -16px;padding:0 16px 10px;scrollbar-width:none}
   .ny-row::-webkit-scrollbar{display:none}
   .ny{flex:0 0 72%;scroll-snap-align:start}
-  .poster{padding:32px 26px}
   .afisha{grid-template-columns:1fr 1fr}
   .afisha div{border-left:0!important;padding:14px 0!important;border-top:1px solid var(--line2)}
   .afisha div:nth-child(odd){padding-right:12px!important}
@@ -872,17 +858,7 @@ footer{background:var(--night);color:#C7CCBC;padding:64px 0 110px;font-size:15px
         <p class="lead">Новогодняя коллекция 2026 с ценами. Добавьте десерты в заявку и напишите заранее, и я включу вас в список предзаписи.</p>
       </div>
     </div>
-    <div class="season-grid" id="ny-grid">
-      <div class="poster">
-        <span class="now">Сейчас на кухне</span>
-        <h3>Штоллен <em>созревает</em></h3>
-        <p>Настоящий штоллен любит время. После выпечки ему нужно созреть: в этот период вкусы раскрываются, ароматы объединяются, и штоллен приобретает свой неповторимый насыщенный вкус. Готовлю его к Рождеству и Новому году.</p>
-        <div class="stollen">
-          <button type="button" data-add="Штоллен большой, 2 000 ₽"><b>Большой</b><span>2 000 ₽</span><i>+ В заявку</i></button>
-          <button type="button" data-add="Штоллен малый, 1 200 ₽"><b>Малый</b><span>1 200 ₽</span><i>+ В заявку</i></button>
-        </div>
-      </div>
-    </div>
+    <div class="season-grid" id="ny-grid"></div>
     <div class="afisha" aria-label="Праздничные коллекции">
       <div><b>14 февраля</b><span>Бенто-тортики для двоих</span></div>
       <div><b>23 февраля</b><span>Сигары и бенто «Три шоколада»</span></div>
@@ -923,7 +899,6 @@ footer{background:var(--night);color:#C7CCBC;padding:64px 0 110px;font-size:15px
         <li><time>Лето 2025</time><div><b>Свой логотип и бенто-торты</b><span>Логотип с инициалами, бенто 10 см и новая упаковка.</span><img class="tl-logo" src="img/logo.png" alt="Логотип «Десерты на любой вкус»" width="520" height="517" loading="lazy"></div></li>
         <li><time>Осень 2025</time><div><b>Курс «Торт на миллион»</b><span>CAKEPRO и Mafita.cakes: новые начинки, трендовые декоры, первая фотосессия тортов.</span></div></li>
         <li><time>Весна 2026</time><div><b>Пасхальный интенсив и моти</b><span>Кружевные куличи с цветами из крема без масла. Моти: 4 вида рисового теста и 18 начинок.</span></div></li>
-        <li><time>Ноябрь 2026</time><div><b>Штоллен к Рождеству</b><span>Он уже созревает. Записывайтесь заранее.</span></div></li>
       </ol>
       <button class="cert" type="button" id="cert"><img src="img/cert.jpg" alt="Сертификат курса по нарезным пирожным" loading="lazy" width="900" height="626"><span><b>Сертификат: курс по нарезным пирожным</b><span>Школа Надежды Коломейцевой, июль 2024</span></span></button>
     </div>
@@ -1267,7 +1242,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentEl
   });
   renderHall();
 
-  // ===== New Year collection (cards marked ny by _sync/sync.py), before the stollen poster =====
+  // ===== New Year collection (cards marked ny by _sync/sync.py) =====
   const NY = ITEMS.filter(x => x.ny).sort((a, b) => num(b.p) - num(a.p));
   $("ny-grid").insertAdjacentHTML("afterbegin", NY.map((x, j) => {
     const fr = FR[j % FR.length], img = `<img src="img/${x.img[0]}.jpg" alt="${esc(x.t)}" loading="lazy">`;
