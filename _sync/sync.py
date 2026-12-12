@@ -161,9 +161,15 @@ def news_and_clips(wall, clips_seed):
             break
     seen, fresh = {c[1] for c in clips_seed}, []
     for p in wall:
+        if p.get('marked_as_ads'):
+            continue
         for a in p.get('attachments', []):
-            c = a.get('clip') if a['type'] == 'clip' else None
-            if not c or c['id'] in seen or c.get('date', 0) <= NEW_AFTER:
+            kind = a['type']
+            c = a.get(kind) if kind in ('clip', 'video') else None
+            if not c or c['id'] in seen:
+                continue
+            when = c.get('date') or p['date']  # clips without their own date take the post date
+            if when <= NEW_AFTER:
                 continue
             seen.add(c['id'])
             name = f"clip-{c['id']}"
@@ -173,9 +179,9 @@ def news_and_clips(wall, clips_seed):
                 if not src:
                     continue
                 save_img(fetch(max(src, key=lambda i: i.get('width', 0))['url']), name, 720, 74)
-            lines = [tidy(x) for x in c.get('description', '').split('\n')]
+            lines = [tidy(x) for x in (c.get('description') or c.get('title') or '').split('\n')] + [tidy(x) for x in p.get('text', '').split('\n')]
             cap = next((x for x in lines if x), '') or 'Новый клип'
-            fresh.append((c['date'], [name, c['id'], cut(cap, 80)]))
+            fresh.append((when, [name, c['id'], cut(cap, 80)] + (['v'] if kind == 'video' else [])))
     fresh = [c for _, c in sorted(fresh, key=lambda z: -z[0])]
     return posts, (fresh + clips_seed)[:MAX_CLIPS]
 

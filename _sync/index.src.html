@@ -1384,7 +1384,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentEl
 
   // ===== video =====
   const CLIPS = __CLIPS__;
-  $("reel").innerHTML = CLIPS.map(([img, id, t]) => `<a class="clip" href="https://vk.ru/clip-226625031_${id}" target="_blank" rel="noopener"><div class="scr"><img src="img/${img}.jpg" alt="${esc(t)}" loading="lazy"><span class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div><p>${esc(t)}</p></a>`).join("");
+  $("reel").innerHTML = CLIPS.map(([img, id, t, k]) => `<a class="clip" href="https://vk.ru/${k === 'v' ? 'video' : 'clip'}-226625031_${id}" target="_blank" rel="noopener"><div class="scr"><img src="img/${img}.jpg" alt="${esc(t)}" loading="lazy"><span class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div><p>${esc(t)}</p></a>`).join("");
 
   // ===== guest book =====
   const RV = [
