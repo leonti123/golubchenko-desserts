@@ -145,14 +145,19 @@ def news_and_clips(wall, clips_seed):
         if p.get('marked_as_ads') or now - p['date'] > NEWS_DAYS * 86400:
             continue
         ph = [a['photo'] for a in p.get('attachments', []) if a['type'] == 'photo']
+        if not ph:  # a post with only a clip/video: its cover works as the photo
+            for a in p.get('attachments', []):
+                v = a.get('clip') if a['type'] == 'clip' else a.get('video') if a['type'] == 'video' else None
+                if v and (v.get('image') or v.get('first_frame')):
+                    ph = [{'id': 'v%s' % v['id'], 'sizes': v.get('image') or v['first_frame']}]; break
         t = tidy(p.get('text', ''))
-        if not ph or len(t) < 80:
+        if not ph or len(t) < 30:
             continue  # short personal notes («Улетаю к морю!») stay in the group
         name = f"post-{ph[0]['id']}"
         if not os.path.exists(os.path.join(IMG, name + '.jpg')):
             save_img(fetch(biggest(ph[0]['sizes'])), name, 900)
         posts.append({'id': p['id'], 'date': dstr(p['date']), 'text': cut(t, 220), 'img': name})
-        if len(posts) == 3:
+        if len(posts) == 6:
             break
     seen, fresh = {c[1] for c in clips_seed}, []
     for p in wall:
