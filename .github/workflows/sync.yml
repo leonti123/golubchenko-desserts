@@ -8,7 +8,7 @@ on:
   # the «Обновить сайт» button in the VK mini app saves market.json through Apps Script
   push:
     branches: [main]
-    paths: [_sync/data/market.json, _sync/items.json, _sync/clips.json, _sync/index.src.html, _sync/sync.py]
+    paths: [_sync/data/market.json, _sync/items.json, _sync/clips.json, _sync/season.json, _sync/index.src.html, _sync/sync.py]
 permissions:
   contents: write
 concurrency:

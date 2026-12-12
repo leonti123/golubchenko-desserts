@@ -8,6 +8,8 @@
 # Catalog rules (items.json is the hand-made catalog, mk = VK market ids behind each card):
 #   price  from the market (one price, or a «min–max» range), except cards with keep_price
 #   hidden when every market item behind the card is deleted or marked unavailable
+#   season items of the market collection season.json/album get ny=1 and fill the «Новый год» section
+#          (fix = hall/unit corrections by market id); they leave the page when she removes them in VK
 #   new    a market item that no card knows becomes a card with the tag «Новинка» in a guessed hall
 # Offline test: python3 sync.py --offline [--market=<file>] [--wall=<file>]
 # Edit the page in _sync/index.src.html, never in index.html (it is overwritten).
@@ -83,6 +85,18 @@ def tidy(t):
     return re.sub(r'\s+', ' ', t).strip()
 
 
+def lines_text(t):
+    """Market text in one paragraph: lists of flavours written line by line get commas."""
+    out = ''
+    for ln in (tidy(x) for x in t.split('\n')):
+        if not ln:
+            continue
+        if out:
+            out += ' ' if out[-1] in '.,:;!?…' else ', ' if len(ln.split()) <= 3 else '. '
+        out += ln
+    return re.sub(r'\s+([,.!?])', r'\1', out)
+
+
 def cut(t, n):
     return t if len(t) <= n else t[:n].rsplit(' ', 1)[0].rstrip(',.;:!?—–-') + '…'
 
@@ -95,7 +109,7 @@ def dstr(ts):
     d = datetime.datetime.fromtimestamp(ts, MSK); return f'{d.day} {MON[d.month - 1]}'
 
 
-def catalog(items, market, man):
+def catalog(items, market, man, season):
     """Apply the market to the hand-made catalog. market = list of VK market items or None."""
     if market is None:
         return items
@@ -117,7 +131,7 @@ def catalog(items, market, man):
         if m['id'] in known or m['id'] not in live:
             continue
         title = tidy(m['title']).rstrip('!.')
-        text = tidy(m.get('description', ''))
+        text = lines_text(m.get('description', ''))
         low = (title + ' ' + text).lower()
         hall = next((h for h, rx in HALL_RULES if re.search(rx, low)), 'cakes')
         ph = m.get('photos', [])[:4]
@@ -133,6 +147,9 @@ def catalog(items, market, man):
         unit = 'за 1 кг' if re.search(r'за 1 ?кг|цена за кг|за килограмм', low) else ''
         card = {'h': hall, 't': title, 'img': names, 'p': f"{rub(int(m['price']['amount']) // 100)} ₽", 'u': unit,
                 'tag': 'Новинка', 'd': cut(text, 420), 'm': '', 'mk': [m['id']], 'isnew': True}
+        if season.get('album') in (m.get('albums_ids') or []):
+            card.update(tag=season['tag'], ny=1, **season.get('fix', {}).get(str(m['id']), {}))
+            hall = card['h']
         first = next((k for k, y in enumerate(out) if y['h'] == hall), len(out))
         out.insert(first, card)  # new items open their hall
     return out
@@ -198,7 +215,7 @@ def main():
         wall = w.get('response', w)['items']
     else:
         wall = api('wall.get', owner_id=-GID, count=40)['items']
-    cat = catalog(items, market, man)
+    cat = catalog(items, market, man, load(os.path.join(HERE, 'season.json'), {}))
     posts, clips = news_and_clips(wall, clips_seed)
     data = {'items': cat, 'clips': clips, 'news': posts}
     h = hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
